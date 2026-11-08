@@ -1,20 +1,21 @@
 #!/bin/sh
 # Salivo installer for Linux. Downloads the latest release, checks its SHA-256, and runs its installer.
-#   curl -fsSL https://raw.githubusercontent.com/Serion89/salivo-sdk-public/main/get.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Serion89/Salivo/main/get.sh | sh
 set -eu
 
-REPO=Serion89/salivo-sdk-public
-if [ "$(uname -s)" != "Linux" ] || [ "$(uname -m)" != "x86_64" ]; then
-    echo "This installer supports Linux x86_64 only." >&2
-    exit 1
-fi
+REPO=Serion89/Salivo
+case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64) PLAT=linux-x64 ;;
+    Darwin-arm64) PLAT=macos-arm64 ;;
+    *) echo "This installer supports Linux x86_64 and macOS Apple Silicon only." >&2; exit 1 ;;
+esac
 
 API="https://api.github.com/repos/$REPO/releases/latest"
 URLS=$(curl -fsSL "$API" | grep -o '"browser_download_url": *"[^"]*"' | cut -d'"' -f4)
-ARCHIVE_URL=$(printf '%s\n' "$URLS" | grep 'salivo-sdk-.*-linux-x64\.tar\.gz$' | head -n 1)
+ARCHIVE_URL=$(printf '%s\n' "$URLS" | grep "salivo-sdk-.*-$PLAT\.tar\.gz\$" | head -n 1)
 SUMS_URL=$(printf '%s\n' "$URLS" | grep 'SHA256SUMS\.txt$' | head -n 1)
 if [ -z "$ARCHIVE_URL" ] || [ -z "$SUMS_URL" ]; then
-    echo "The latest release has no Linux archive or SHA256SUMS.txt." >&2
+    echo "The latest release has no archive for $PLAT or SHA256SUMS.txt." >&2
     exit 1
 fi
 

@@ -1,4 +1,5 @@
-83df6e68876027bda6055518b5b074818d691b87b55bf4f8daf4e4cd89b12b93  windows/salivo-1.0.27-windows-x64-setup.exe
-70601e790df02f96d3bc00e2373a39dc1251b0491fdabfcd27e726ce0db849a6  linux/salivo-1.0.27-1.x86_64.rpm
-f7aaf4b56ab8c8af45581c7c66dc0387e90ba65a0a47a422e786bfdee52884bb  linux/salivo-sdk-1.0.27-linux-x64.tar.gz
-2f1930b21ecdac7f45024fcd2af3e20e60cde69e19bf4ab05dc133088e540605  linux/salivo_1.0.27_amd64.deb
+031f83843d16bce9cd5e43a043fcde868eac41893c34b2f0a95fe1a67e546c8c  windows/salivo-1.0.28-windows-x64-setup.exe
+f811681ad89bb2bdf0b811b9828edd950c05dbedac9acbfecacb7a8bc407d715  linux/salivo-1.0.28-1.x86_64.rpm
+133cc6986c8874a97af73cc2a409c8e74d2d3b18d81429754e4f193983f7e4b6  linux/salivo-sdk-1.0.28-linux-x64.tar.gz
+c0082fb8e405d3bc24ed6c7c9fd1ffe7f8e856abf4dc380f171d01309468a9b3  linux/salivo_1.0.28_amd64.deb
+0aaeb12116a242213c32d9fcd9450060bad9b924dc612e094156c3c0e47ae61d  macos/salivo-sdk-1.0.28-macos-arm64.tar.gz

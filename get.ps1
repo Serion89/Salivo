@@ -1,7 +1,7 @@
 # Salivo installer for Windows. Downloads the latest release, checks its SHA-256, and runs it.
-#   irm https://raw.githubusercontent.com/Serion89/salivo-sdk-public/main/get.ps1 | iex
+#   irm https://raw.githubusercontent.com/Serion89/Salivo/main/get.ps1 | iex
 $ErrorActionPreference = 'Stop'
-$repo = 'Serion89/salivo-sdk-public'
+$repo = 'Serion89/Salivo'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'salivo-installer' }
