@@ -8,11 +8,11 @@
 
 No garbage collector. No manual `free`. No lifetime annotations. A standard library that already includes a web server, SQL databases, a UI framework and a game engine.
 
-[![Version](https://img.shields.io/badge/version-v1.0.27-blue.svg)](https://github.com/Serion89/salivo-sdk-public/releases/latest)
+[![Version](https://img.shields.io/badge/version-v1.0.28-blue.svg)](https://github.com/Serion89/Salivo/releases/latest)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-brightgreen.svg)](#platform-support)
 [![License](https://img.shields.io/badge/license-BSL%201.1-purple.svg)](LICENSE)
 
-[**Download**](https://github.com/Serion89/salivo-sdk-public/releases/latest) | [Install in one line](#install) | [First program](#your-first-program) | [Language tour](#language-tour)
+[**Download**](https://github.com/Serion89/Salivo/releases/latest) | [Install in one line](#install) | [First program](#your-first-program) | [Language tour](#language-tour)
 
 </div>
 
@@ -118,13 +118,16 @@ No framework to import, no build file, no `free`. One file, one command: `sf run
 
 ---
 
-## Latest release: 1.0.27
+## Latest release: 1.0.28
 
 - **Free for any use, including commercial.** No revenue or team-size limits. Hosting Salivo itself as a service or reselling it as a competing product needs a commercial license. Each version converts to Apache 2.0 four years after its release. See [LICENSE](LICENSE) and [TRADEMARK.md](TRADEMARK.md).
+- **macOS (Apple Silicon)** SDK archive.
+- **wasm32 fix**: float formatting and float literals link again for `--target wasm32`.
+- **Rebuilt installers** for Windows and Linux with the latest compiler and standard library fixes (LLVM backend).
 - **One-line installers** for Windows and Linux that check the SHA-256 of the download.
 - **Third-party notices** ship with the SDK and the VS Code extension.
 
-All releases: [github.com/Serion89/salivo-sdk-public/releases](https://github.com/Serion89/salivo-sdk-public/releases)
+All releases: [github.com/Serion89/Salivo/releases](https://github.com/Serion89/Salivo/releases)
 
 ---
 
@@ -198,21 +201,21 @@ Measured on a 16-core Windows 11 machine. Times are medians of repeated runs; me
 
 ```
 # Windows (PowerShell)
-irm https://raw.githubusercontent.com/Serion89/salivo-sdk-public/main/get.ps1 | iex
+irm https://raw.githubusercontent.com/Serion89/Salivo/main/get.ps1 | iex
 
 # Linux
-curl -fsSL https://raw.githubusercontent.com/Serion89/salivo-sdk-public/main/get.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Serion89/Salivo/main/get.sh | sh
 ```
 
-Or download the installer for your system from the [latest release](https://github.com/Serion89/salivo-sdk-public/releases/latest).
+Or download the installer for your system from the [latest release](https://github.com/Serion89/Salivo/releases/latest).
 
 | System | Installer | How |
 | :--- | :--- | :--- |
-| **Windows 10/11 x64** | [`salivo-1.0.27-windows-x64-setup.exe`](https://github.com/Serion89/salivo-sdk-public/releases/download/v1.0.27/salivo-1.0.27-windows-x64-setup.exe) | Double-click. Installs for your user (no admin rights), adds `sf` to PATH, installs the VS Code extension and the `.sal` icon, then tests itself. |
-| **Ubuntu / Debian x64** | [`salivo_1.0.27_amd64.deb`](https://github.com/Serion89/salivo-sdk-public/releases/download/v1.0.27/salivo_1.0.27_amd64.deb) | `sudo apt install ./salivo_1.0.27_amd64.deb` |
-| **Fedora / RHEL x64** | [`salivo-1.0.27-1.x86_64.rpm`](https://github.com/Serion89/salivo-sdk-public/releases/download/v1.0.27/salivo-1.0.27-1.x86_64.rpm) | `sudo dnf install ./salivo-1.0.27-1.x86_64.rpm` |
-| **Any Linux x64** | [`salivo-sdk-1.0.27-linux-x64.tar.gz`](https://github.com/Serion89/salivo-sdk-public/releases/download/v1.0.27/salivo-sdk-1.0.27-linux-x64.tar.gz) | `tar xzf salivo-sdk-1.0.27-linux-x64.tar.gz && sh salivo-sdk-1.0.27-linux-x64/install.sh` (installs into `~/.salivo`) |
-| **macOS** | not available yet | |
+| **Windows 10/11 x64** | [`salivo-1.0.28-windows-x64-setup.exe`](https://github.com/Serion89/Salivo/releases/download/v1.0.28/salivo-1.0.28-windows-x64-setup.exe) | Double-click. Installs for your user (no admin rights), adds `sf` to PATH, installs the VS Code extension and the `.sal` icon, then tests itself. |
+| **Ubuntu / Debian x64** | [`salivo_1.0.28_amd64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.0.28/salivo_1.0.28_amd64.deb) | `sudo apt install ./salivo_1.0.28_amd64.deb` |
+| **Fedora / RHEL x64** | [`salivo-1.0.28-1.x86_64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.0.28/salivo-1.0.28-1.x86_64.rpm) | `sudo dnf install ./salivo-1.0.28-1.x86_64.rpm` |
+| **Any Linux x64** | [`salivo-sdk-1.0.28-linux-x64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.0.28/salivo-sdk-1.0.28-linux-x64.tar.gz) | `tar xzf salivo-sdk-1.0.28-linux-x64.tar.gz && sh salivo-sdk-1.0.28-linux-x64/install.sh` (installs into `~/.salivo`) |
+| **macOS Apple Silicon** | [`salivo-sdk-1.0.28-macos-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.0.28/salivo-sdk-1.0.28-macos-arm64.tar.gz) | `tar xzf salivo-sdk-1.0.28-macos-arm64.tar.gz && sh salivo-sdk-1.0.28-macos-arm64/install.sh` (installs into `~/.salivo`; needs Xcode command line tools for clang) |
 
 Then open a new terminal and run `sf run hello.sal`.
 
@@ -443,7 +446,7 @@ salivodoc src/             # generate documentation
 
 ### VS Code & Antigravity IDE Extension
 
-Installed automatically by the Windows setup (on Linux: `code --install-extension /opt/salivo/vscode/salivo-1.0.27.vsix`):
+Installed automatically by the Windows setup (on Linux: `code --install-extension /opt/salivo/vscode/salivo-1.0.28.vsix`):
 - Full syntax highlighting for `><`, `Drop`, and standard library APIs.
 - Embedded `salivo-lsp` language server for real-time error checking and hovers.
 - Instant shortcuts: **Ctrl+F5** warm execution, **Ctrl+Shift+B** build, **Ctrl+Shift+K** check, **Shift+Alt+F** format.
@@ -468,7 +471,7 @@ Each program is compiled as a whole: functions are inlined across user code and 
 | Fedora 39+ / RHEL 9+ x64 | Supported: `.rpm` package. |
 | Other Linux x64 (glibc 2.35+) | Supported: `.tar.gz` with `install.sh`. |
 | Web / WebAssembly (wasm32) | Supported via `sf build --target wasm32` with DOM and reactive UI support. |
-| macOS (Apple Silicon and Intel) | Coming soon. |
+| macOS Apple Silicon | Supported: `.tar.gz` with `install.sh`. Intel Macs: not yet. |
 
 ---
 
@@ -485,8 +488,9 @@ Each program is compiled as a whole: functions are inlined across user code and 
 ## Repository structure
 
 ```
-salivo-sdk-public/
+Salivo/
 |-- packaging/     WinGet manifest
+|-- installers/    latest installers
 |-- get.ps1        one-line Windows installer
 |-- get.sh         one-line Linux installer
 |-- assets/        logo
