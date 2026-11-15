@@ -1,6 +1,6 @@
 # Salivo Trademark Policy
 
-"Salivo", the Salivo logo, and the names of its tools (`sf`, `spm`, `salivo-lsp`, `salivofmt`, `salivolint`, `salivodoc`) are trademarks of Sahil (@Serion89), the Licensor. The Business Source License 1.1 in [LICENSE](LICENSE) covers the code. It does not grant any right to these names or the logo.
+"Salivo", the Salivo logo, and the names of its tools (`sf`, `spm`, `salivo-lsp`, `salivofmt`, `salivolint`, `salivodoc`) are trademarks of Serion89. The license in [LICENSE](LICENSE) covers the code. It does not grant any right to these names or the logo.
 
 ## You may, without asking
 

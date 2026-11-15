@@ -10,7 +10,7 @@ No garbage collector. No manual `free`. No lifetime annotations. A standard libr
 
 [![Version](https://img.shields.io/badge/version-v1.0.28-blue.svg)](https://github.com/Serion89/Salivo/releases/latest)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-brightgreen.svg)](#platform-support)
-[![License](https://img.shields.io/badge/license-BSL%201.1-purple.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-FSL--1.1--ALv2-purple.svg)](LICENSE)
 
 [**Download**](https://github.com/Serion89/Salivo/releases/latest) | [Install in one line](#install) | [First program](#your-first-program) | [Language tour](#language-tour)
 
@@ -120,7 +120,7 @@ No framework to import, no build file, no `free`. One file, one command: `sf run
 
 ## Latest release: 1.0.28
 
-- **Free for any use, including commercial.** No revenue or team-size limits. Hosting Salivo itself as a service or reselling it as a competing product needs a commercial license. Each version converts to Apache 2.0 four years after its release. See [LICENSE](LICENSE) and [TRADEMARK.md](TRADEMARK.md).
+- **Free for any use that does not compete with Salivo itself,** including commercial use. Programs you build with Salivo carry no Salivo license terms. The compiler and tools are under FSL-1.1-ALv2 (each release becomes Apache-2.0 two years after it is published); the standard library compiled into your programs is Apache-2.0. See [LICENSE](LICENSE) and [TRADEMARK.md](TRADEMARK.md).
 - **macOS (Apple Silicon)** SDK archive.
 - **wasm32 fix**: float formatting and float literals link again for `--target wasm32`.
 - **Rebuilt installers** for Windows and Linux with the latest compiler and standard library fixes (LLVM backend).
@@ -506,29 +506,18 @@ The installers contain the compiled toolchain, the standard library and prebuilt
 
 ## Licensing and Usage Policy
 
-Salivo is distributed under the **Business Source License 1.1** (see [LICENSE](LICENSE)).
+- The compiler, Kiln, the tools and the SDK scripts are under the **Functional Source License 1.1 with an Apache 2.0 future license** (FSL-1.1-ALv2, see [LICENSE](LICENSE)). You may use, read, modify and redistribute them for any purpose except building a competing commercial product or service from them. Two years after a release is published, that release becomes Apache-2.0.
+- The standard library (`std/`, including `std/runtime/`), which is compiled into your programs, is under **Apache-2.0**.
+- **Your software belongs to you.** Programs, games, web services and libraries you write and compile with Salivo carry no Salivo license terms; license and sell them as you like.
 
-### For Developers and Businesses
+### Cloud and hosted use
 
-- **Free for everyone:** 100% free for any purpose, including commercial use. Build, sell and operate applications and services written in Salivo and keep the revenue. There is no revenue limit and no team-size limit.
-- **Your Software Belongs to You:** Any application, game, web service, or library authored in Salivo is entirely your property. You may distribute, sell, or license your output binaries and code under any license without royalties or fees.
-- **Open-Source Transition:** Each version converts to the Apache License, Version 2.0 four years after its own release, so the newest code is always protected.
+- **Can I deploy web servers, APIs or products I built in Salivo to the cloud?** Yes, on any infrastructure.
+- **Can a provider offer the Salivo compiler or toolchain as a hosted service, or resell it as a competing product?** Not under the FSL: that needs a commercial license (for each release, until it becomes Apache-2.0).
 
-### Managed Cloud Service Policy
+### Commercial license and support
 
-- **Can cloud hosting providers offer Salivo as a managed cloud service or hosted compiler platform?**  
-  **No.** You may not provide the Salivo compiler, runtime, or developer toolchain as a hosted, managed, or multi-tenant cloud service (including but not limited to "Compiler-as-a-Service", "Salivo-as-a-Service", or remote cloud development environments) to third parties without a commercial license agreement from the Licensor. Reselling or rebranding Salivo as a competing language or toolchain product also requires a commercial license.
-
-- **Can I deploy web servers, APIs, or products I built in Salivo to the cloud?**  
-  **Yes.** You are free to host and run any software, web application, API, or service that you developed using Salivo on any infrastructure or cloud provider (AWS, GCP, Azure, bare-metal, or self-hosted).
-
-### Commercial Licensing and Enterprise Support
-
-Cloud providers, hosted-service operators and anyone reselling Salivo as a competing product must obtain a commercial license.
-
-For commercial inquiries, licensing quotes, and dedicated support contracts:
-- Email: `sahildark789@gmail.com`
-- Repository: `https://github.com/Serion89/salivo`
+A commercial license is available for what the FSL does not allow and for companies that want a warranty, support or indemnity. Open an issue titled "Commercial license" or write through the profile at [github.com/Serion89](https://github.com/Serion89).
 
 ### Trademark Notice
 
