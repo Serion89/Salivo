@@ -525,7 +525,7 @@ A commercial license is available for what the FSL does not allow and for compan
 
 ---
 
-## Author & Maintainer
+## Maintainers
 
 <table>
   <tr>
@@ -548,4 +548,22 @@ A commercial license is available for what the FSL does not allow and for compan
       </p>
     </td>
   </tr>
+  <tr>
+    <td width="90" align="center" valign="middle">
+      <a href="https://github.com/Ciel-441">
+        <img src="https://avatars.githubusercontent.com/u/327354846?v=4" width="80" height="80" style="border-radius: 50%;" alt="Ciel-441" />
+      </a>
+    </td>
+    <td valign="middle">
+      <h3>Ciel-441</h3>
+      <p>Core maintainer of Salivo and Kiln &bull; Edge cases, bug finding and triage</p>
+      <p>
+        <a href="https://github.com/Ciel-441">
+          <img src="https://img.shields.io/badge/GitHub-Ciel--441-181717?style=flat-square&logo=github" alt="GitHub Profile" />
+        </a>
+      </p>
+    </td>
+  </tr>
 </table>
+
+See [MAINTAINERS.md](MAINTAINERS.md).
