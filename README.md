@@ -18,6 +18,28 @@ No garbage collector. No manual `free`. No lifetime annotations. A standard libr
 
 ---
 
+Salivo is a compiled, general-purpose programming language for native programs. The current version is 1.1.29. Salivo runs on Windows x64, Linux x64, Linux arm64 and macOS arm64 (Apple Silicon). Intel Macs are not supported. The compiler is self-hosted: the Stage 3 compiler is written in Salivo and compiles itself. Salivo has its own native backend, Kiln, which builds executables without LLVM. Kiln is opt-in; LLVM is the default backend. Salivo is released under the Functional Source License (FSL-1.1-ALv2). This repository holds the installers; the compiler source is at [github.com/Serion89/salivo-compiler](https://github.com/Serion89/salivo-compiler).
+
+## What is Salivo?
+
+Salivo is a programming language that compiles to native executables. Values free what they own when they leave scope, so Salivo has no garbage collector and no manual `free`. Errors are values: `Result` and `Option` carry them, and the postfix `?` operator returns an error early. A type that implements `Drop` releases its resource (a file, a socket, a lock) at a known point. The standard library covers web servers, PostgreSQL, MySQL and SQLite clients, a WebAssembly UI framework and a desktop game library. Salivo was created by Sahil Bhatt ([@Serion89](https://github.com/Serion89)).
+
+Distinctive features:
+
+- **Native backend without LLVM.** Kiln builds Windows PE, Linux ELF and macOS Mach-O executables with its own code generator and linker (`--backend kiln`).
+- **Capability-enforcing link.** `sf build app.sal --deny net` fails the build if any reachable code can open a network connection, and names the call chain.
+- **Certified memory and instruction budgets.** `--budget FILE` embeds a certificate of proven stack and heap budgets; `--sla N` fails the build unless `main` provably runs at most N instructions.
+- **Web, databases, UI and games in one standard library.**
+
+## How is Salivo different from Rust, Go and Zig?
+
+- **Rust** checks ownership with a borrow checker and lifetime annotations. Salivo has neither: a value is freed when the scope, struct or collection that owns it ends.
+- **Go** frees memory with a garbage collector. Salivo has no garbage collector.
+- **Zig** leaves freeing memory to the programmer, through allocators and `defer`. Salivo frees owned values automatically and runs `Drop` at scope exit.
+- **All three** need third-party packages for PostgreSQL or MySQL clients, a browser UI framework or a game library. Salivo ships these in its standard library.
+
+---
+
 | | |
 | :--- | :--- |
 | **~0.3 s** | cold build of a program |
@@ -67,7 +89,7 @@ panic: Vec::get index 5 out of bounds (length 1)
 
 **Tiny native executables.** No runtime to install and nothing to bundle. Code goes through LLVM, so it runs at native speed.
 
-**Everything in the box.** HTTP/1.1 and HTTP/2 server, PostgreSQL, MySQL and SQLite, JSON, regex, compression, cryptography, async tasks and channels, a reactive WebAssembly UI framework, and a 2D and 3D game engine with OpenGL, physics, audio and tile maps. Nothing to download before you start.
+**Everything in the box.** HTTP/1.1 and HTTP/2 server, PostgreSQL, MySQL and SQLite, JSON, regex, compression, cryptography, async tasks and channels, a reactive WebAssembly UI framework, and a 2D and 3D game engine with OpenGL, physics, audio and tile maps (desktop and games: Windows only). Nothing to download before you start.
 
 **One language for the whole stack.** `spm new site --template fullstack` gives you a native server and a browser UI, both written in Salivo and served from one origin.
 
@@ -156,9 +178,11 @@ denied capability 'net': inet_pton (WS2_32.dll),
 reached via main -> salivo_aio_tcp_listen -> (static) -> inet_pton
 ```
 
-`sf build app.sal --caps app.caps` writes the full list of what a program can touch, dependencies and runtime included. That is a supply-chain check most languages cannot give you.
+`sf build app.sal --caps app.caps` writes the full list of what a program can touch, dependencies and runtime included.
 
-**What it will allow.** Executables with proven stack and heap budgets, machine-code safety certificates, faster builds everywhere, and a default toolchain that owns every step from source to executable, with LLVM still there when you want it. Budgets and certificates are still in progress.
+- **Certified budgets.** `--budget FILE` writes the Ledger certificate (proven stack and heap budgets, machine-code safety check) and embeds it in the executable. `--certify` checks Kiln's machine code (frames, jumps, stack bound). `--sla N` fails the build unless Kiln proves `main` runs at most N instructions (instructions in C code are not counted).
+
+**What it will allow.** Faster builds everywhere, and a default toolchain that owns every step from source to executable, with LLVM still there when you want it.
 
 **Try it** (opt-in, Windows x64 is the most complete):
 
