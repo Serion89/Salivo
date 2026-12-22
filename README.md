@@ -20,6 +20,8 @@ No garbage collector. No manual `free`. No lifetime annotations. A standard libr
 
 Salivo is a compiled, general-purpose programming language for native programs. The current version is 1.2.31. Salivo runs on Windows x64, Linux x64, Linux arm64 and macOS arm64 (Apple Silicon). Intel Macs are not supported. The compiler is self-hosted: it is written in Salivo and compiles itself, and so are the command-line tools. Salivo has its own native backend, Kiln, which builds executables without LLVM. Kiln is opt-in; LLVM is the default backend. Salivo is released under the Functional Source License (FSL-1.1-ALv2). This repository holds the installers; the compiler source is at [github.com/Serion89/salivo-compiler](https://github.com/Serion89/salivo-compiler).
 
+> **Not ready for production yet.** Salivo is young and still has rough edges. Try it, or use it for smaller things.
+
 ## What is Salivo?
 
 Salivo is a programming language that compiles to native executables. Values free what they own when they leave scope, so Salivo has no garbage collector and no manual `free`. Errors are values: `Result` and `Option` carry them, and the postfix `?` operator returns an error early. A type that implements `Drop` releases its resource (a file, a socket, a lock) at a known point. The standard library covers web servers, PostgreSQL, MySQL and SQLite clients, a WebAssembly UI framework and a desktop game library. Salivo was created by Sahil Bhatt ([@Serion89](https://github.com/Serion89)).
@@ -42,9 +44,8 @@ Distinctive features:
 
 | | |
 | :--- | :--- |
-| **~0.3 s** | cold build of a program |
-| **~40 ms** | full type check (`sf check`) |
-| **12 KB** | a hello world executable |
+| **~0.3 s** | build of a small program with LLVM (~0.2 s with Kiln) |
+| **18-26 KB** | executable size across the [14 benchmark programs](#performance) |
 | **0** | packages to download for a web server, a database or a game |
 
 ```salivo
@@ -77,7 +78,7 @@ panic: Vec::get index 5 out of bounds (length 1)
 
 **Safety checks that never get in your way.**
 - Live errors as you type from the language server, with no setup.
-- `sf check` type-checks a file in about 40 ms, fast enough to run on every save.
+- `sf check` type-checks a file without generating code.
 - `salivolint --deny` turns every warning into a failure: one flag for CI.
 - Errors are values: `Result` and `Option`, postfix `?` to pass an error up in one character, and `match` that must cover every case.
 - `SALIVO_OVERFLOW_CHECKS=1` makes unchecked integer overflow panic, and checked and saturating arithmetic is built in.
@@ -85,9 +86,9 @@ panic: Vec::get index 5 out of bounds (length 1)
 
 **Cleanup you cannot forget.** Implement `Drop` once and files, sockets, database connections, textures and locks are released at a known point, every time.
 
-**Instant feedback.** A build takes about a quarter of a second. Run an unchanged program again and it starts in milliseconds from the run cache.
+**Short builds.** A small program builds in about 0.3 s with LLVM and about 0.2 s with Kiln. Run an unchanged program again and it starts from the run cache without rebuilding.
 
-**Tiny native executables.** No runtime to install and nothing to bundle. Code goes through LLVM, so it runs at native speed.
+**Small native executables.** The benchmark programs are 18 to 26 KB each. Code goes through LLVM, and on sorting, floating point and matrix multiply it runs within about 5% of C (see [Performance](#performance)).
 
 **Everything in the box.** HTTP/1.1 and HTTP/2 server, PostgreSQL, MySQL and SQLite, JSON, regex, compression, cryptography, async tasks and channels, a reactive WebAssembly UI framework, and a 2D and 3D game engine with OpenGL, physics, audio and tile maps (desktop and games: Windows only). Nothing to download before you start.
 
@@ -161,12 +162,12 @@ All releases: [github.com/Serion89/Salivo/releases](https://github.com/Serion89/
 
 Today Salivo hands its final code generation to LLVM. We are building **Kiln**, a code generator and linker written entirely in Salivo, with the goal of making it the default backend once it is finished. LLVM stays fully supported as an option (`--backend llvm`), and you can already try Kiln on your own programs.
 
-**Why build it.** A compiler that owns every step from source to machine code can do things a general-purpose backend cannot: compile much faster, and prove facts about the finished executable instead of hoping.
+**Why build it.** A compiler that owns every step from source to machine code can do things a general-purpose backend cannot: skip LLVM's compile time, and prove facts about the finished executable instead of hoping.
 
 **What Kiln already does:**
 - **Own code generator and own linker.** No LLVM code generation and no external linker. Windows x64 (PE), Linux x86-64 and Linux arm64 (ELF) and macOS arm64 (Mach-O), including building Linux executables from Windows.
-- **Much faster to build with.** Salivo's own compiler builds itself in about 6 seconds with Kiln versus about 30 seconds with LLVM, using less memory.
-- **Close to LLVM's best optimizer.** On our benchmark gate, Kiln's code runs within about 9% of LLVM at `-O2` (1.086x), and the executables are smaller: the hello world above is 9 KB.
+- **Faster builds for small programs.** Two of our benchmark programs built in 0.19 s and 0.21 s with Kiln, against about 0.3 s with LLVM. On a large program the two are close: in our last side-by-side run the Salivo compiler built itself in 10.5 s with Kiln and 9.6 s with LLVM, with a lower memory peak on Kiln (2.9 GB against 3.7 GB).
+- **On par with LLVM on average, not on every program.** Over the 41 programs of our 50-program suite that run long enough to time, Kiln's code takes 0.966x the time of LLVM's (geometric mean, 2026-11-06, 9 runs, pinned to one core). 10 of them are more than 3% slower on Kiln; the worst is 1.22x.
 - **Tested against LLVM.** A fuzzer ran 100,000 generated programs through both backends and found no differences, and the compiler self-hosts on Kiln.
 - **Build-time capability checks.** Tell the compiler what a program must never do and it proves it, naming the exact call chain if it fails:
 
@@ -191,35 +192,46 @@ reached via main -> salivo_aio_tcp_listen -> (static) -> inet_pton
 SALIVO_BACKEND=kiln sf run hello.sal
 ```
 
-Kiln is opt-in and not the default. Expect rough edges, and use the default LLVM backend for anything you ship today.
+Kiln is opt-in and not the default. Expect rough edges; the default LLVM backend is the safer choice.
 
 ---
 
 ## Performance
 
-Measured on a 16-core Windows 11 machine. Times are medians of repeated runs; memory is the peak committed memory of the whole process tree (the compiler plus clang and the linker).
+Measured on 2026-11-09 on a Windows 11 laptop (Ryzen 7 7840HS, 8 cores, 16 threads), with a compiler built before 1.2.31. Every program runs 21 times; the table shows the median of the last 20, timed inside the program around the kernel. All languages run the same algorithm, except where the notes say otherwise, and must print the same result.
 
-**Stage 3 compiler vs Salivo's earlier Rust-based back end** (27 benchmark programs: CPU, recursion, floating point, memory, hashing, strings, async, I/O, data processing):
+Times are in milliseconds, lower is better. **Bold** is the fastest and anything within 3% of it.
 
-| Metric | Rust back end | Stage 3 (default) |
-| :--- | ---: | ---: |
-| Build time | 0.31 s | **0.25 s** |
-| Compiler CPU time | 0.29 s | **0.21 s** |
-| Executable size | 188 KB | **15 KB** |
-| First run of a new executable | 0.12 s | **0.10 s** |
-| Run time (warm) | 0.039 s | **0.038 s** |
+| Benchmark | Salivo (LLVM) | Salivo (Kiln) | C (Clang 16) | Rust 1.93 | Zig 0.13 | Go 1.22 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Integer arithmetic, 10M iterations [1] | 1.60 | **0.00** | 1.61 | 3.39 | 1.58 | 6.84 |
+| Floating point, 5M doubles | 10.38 | 10.65 | 10.42 | 10.57 | **10.20** | **10.02** |
+| Quicksort, 200k integers | **9.66** | **9.87** | **9.86** | 10.00 | 11.21 | 10.04 |
+| Matrix multiply, 512x512 | **10.20** | 11.66 | 10.57 | 10.78 | 10.70 | 44.16 |
+| Hash table, 500k inserts and lookups | **9.66** | **9.58** | 15.79 | 12.96 | 10.46 | 18.49 |
+| String building, 100k items | 0.67 | **0.59** | **0.61** | 0.73 | 0.98 | 1.58 |
+| RLE compression, 1 MB | 4.25 | **1.87** | 4.29 | 2.23 | 2.21 | 4.23 |
+| Image box blur, 1024x1024 | **0.10** | **0.10** | 0.18 | 0.17 | 0.11 | 5.79 |
+| JSON-style byte scan | 0.30 | 0.30 | 0.36 | **0.23** | 0.29 | 0.59 |
+| File write and read, 10 MB | 16.76 | 16.71 | **15.27** | 16.54 | 16.79 | 18.69 |
+| SHA-256, 50k rounds [2] | 4.83 | 5.29 | 11.17 | 11.41 | **3.14** | 6.89 |
+| Memory allocation, 500k cycles [3] | **2.52** | **2.49** | 12.48 | 13.13 | 13.01 | 24.55 |
+| Spawn and join 1,000 tasks [4] | **0.17** | **0.18** | 27.57 | 33.32 | 68.84 | 1.67 |
+| Channels, 200k messages [5] | 3.77 | 3.81 | - | **2.87** | - | 6.82 |
 
-**Compared with Zig 0.13 (`-OReleaseFast`)** on benchmarks:
+1. Kiln replaces this loop with a formula at compile time, so 0.00 ms means the loop is gone, not that it ran faster.
+2. Compares libraries more than compilers: C and Rust use a portable hand-written version; Go, Zig and Salivo use their own library or runtime, which may use the CPU's SHA instructions.
+3. Compares allocators: each language uses its default one.
+4. Not the same kind of task. Salivo's are cooperative and run on the calling thread, Go's are goroutines, and C, Rust and Zig start OS threads. This measures the cost of spawning, not parallel speed.
+5. C and Zig have no channel in their standard library.
 
-| Metric | Zig 0.13 | Salivo AOT Stage 3 |
-| :--- | ---: | ---: |
-| Build time | 0.48 s | **0.25 s** |
-| Compiler memory | 306 MB | **71 MB** |
-| Executable size | 151 KB | **12 KB** |
-| Matrix Multiply (512x512) | 11.26 ms | **10.51 ms (🥇 #1)** |
-| QuickSort (200k) | 12.12 ms | **10.37 ms (🥇 #1)** |
-| String Processing (100k) | 1.94 ms | **0.75 ms (🥇 #1)** |
-| Concurrency (1k tasks) | 1.84 ms (Go) | **0.16 ms (🥇 #1)** |
+**What this shows.** On sorting, floating point and matrix multiply, Salivo with LLVM is about as fast as C, because both use the same optimizer. The large gaps come from the allocator, the task runtime and the SHA-256 code. Salivo is not the fastest at floating point, SHA-256, channels, byte scanning or file I/O.
+
+**What it does not show.** These are small programs on one machine; real programs mix these costs differently. Differences under about 5% are within run-to-run noise. The first run of a new executable is often slower with Kiln than with LLVM on Windows.
+
+**Executable size:** Salivo 18-26 KB, C 138-151 KB, Rust 154-226 KB, Zig 166-390 KB, Go 1630-1787 KB. This is not a like-for-like comparison: Salivo links the C runtime dynamically, C links it statically, and Go includes its own runtime.
+
+**Run benchmarks yourself:** the compiler repository has a separate set of programs and a runner that compares Kiln, LLVM and C: [salivo-compiler/benchmarks](https://github.com/Serion89/salivo-compiler/tree/main/benchmarks).
 
 ---
 
@@ -288,7 +300,7 @@ sf run hello.sal
 Hello from SALIVO, stage 3!
 ```
 
-In VS Code, press **Ctrl+F5** to run instantly with sub-30ms execution caching.
+In VS Code, press **Ctrl+F5** to run; an unchanged program starts from the run cache.
 
 ---
 
@@ -328,7 +340,7 @@ pub func main() -> int {
 }
 ```
 
-Compiling a complete game produces a **~30 KB** standalone native executable with zero external dependencies:
+Build a game into a standalone native executable:
 ```bash
 sf build game.sal
 .\build\game.exe
@@ -422,7 +434,7 @@ func main() -> int {
 | `salivo.std.physics2d` | 2D rigidbodies, AABB/circle collisions, raycasts, gravity, restitution |
 | `salivo.std.tilemap` | Grid tilemap rendering with camera frustum culling |
 | `salivo.std.gui` | Immediate-mode UI widgets (buttons, progress bars, panels) |
-| `salivo.std.web` | High-performance HTTP/1.1 & HTTP/2 server, routing, `serveStatic`, JSON |
+| `salivo.std.web` | HTTP/1.1 & HTTP/2 server, routing, `serveStatic`, JSON |
 | `salivo.std.db` | Database connection pooling, SQLite, MySQL, PostgreSQL, MongoDB |
 | `salivo.std.sys` | System telemetry, processes, performance counters, hardware facts, text store |
 | `salivo.std.ui` | Fine-grained reactive UI signals, effects, templates (WASM browser) |
@@ -489,7 +501,7 @@ Installed automatically by the Windows setup (on Linux: `code --install-extensio
 
 `sf` parses and type-checks every program with its own front end, ensuring uniform diagnostics. The self-hosted Stage 3 compiler lowers the program through HIR, MIR and SSA, executes ownership analysis and the optimization pipeline (SCCP constant propagation, GVN value numbering, and LICM loop motion), and emits LLVM IR, which clang compiles and links against the Salivo runtime.
 
-Each program is compiled as a whole: functions are inlined across user code and the runtime, and unused code is eliminated before code generation. That is why builds complete in ~250 ms and executables stay under 30 KB.
+Each program is compiled as a whole: functions are inlined across user code and the runtime, and unused code is eliminated before code generation. That keeps executables small.
 
 ---
 
