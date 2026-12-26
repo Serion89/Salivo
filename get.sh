@@ -42,4 +42,5 @@ fi
 echo "Checksum OK. Installing..."
 tar -xzf "$TMP/$NAME" -C "$TMP"
 INSTALLER=$(find "$TMP" -name install.sh | head -n 1)
-if [ -r /dev/tty ]; then sh "$INSTALLER" </dev/tty; else sh "$INSTALLER" </dev/null; fi
+# (opened to find out: without a terminal, in Docker or CI, the file exists but cannot be opened)
+if (: </dev/tty) 2>/dev/null; then sh "$INSTALLER" </dev/tty; else sh "$INSTALLER" </dev/null; fi
