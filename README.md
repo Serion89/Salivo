@@ -247,7 +247,7 @@ Times are in milliseconds, lower is better. **Bold** is the fastest and anything
 # Windows (PowerShell)
 irm https://raw.githubusercontent.com/Serion89/Salivo/main/get.ps1 | iex
 
-# Linux
+# Linux and macOS (Apple Silicon)
 curl -fsSL https://raw.githubusercontent.com/Serion89/Salivo/main/get.sh | sh
 ```
 
@@ -439,7 +439,10 @@ func main() -> int {
 | `salivo.std.tilemap` | Grid tilemap rendering with camera frustum culling |
 | `salivo.std.gui` | Immediate-mode UI widgets (buttons, progress bars, panels) |
 | `salivo.std.web` | HTTP/1.1 & HTTP/2 server, routing, `serveStatic`, JSON |
-| `salivo.std.db` | Database connection pooling, SQLite, MySQL, PostgreSQL, MongoDB |
+| `salivo.std.db` | Database connection pooling, SQLite, MySQL, PostgreSQL |
+| `salivo.std.mongo` | MongoDB client (without TLS) |
+| `salivo.std.json` / `salivo.std.csv` / `salivo.std.toml` | Read and write JSON and CSV, read TOML 1.0 |
+| `salivo.std.regex` / `salivo.std.text` | Regular expressions in linear time, splitting, joining and searching text |
 | `salivo.std.sys` | System telemetry, processes, performance counters, hardware facts, text store |
 | `salivo.std.ui` | Fine-grained reactive UI signals, effects, templates (WASM browser) |
 | `salivo.std.browser` | Browser DOM manipulation and JavaScript FFI |
@@ -465,7 +468,9 @@ sf build main.sal                   # build standalone native executable
 sf check main.sal                   # type-check without generating code
 sf build -O 3 main.sal              # optimization level 0 to 3 (default 2)
 sf build . --target wasm32          # build WebAssembly module
-sf build --compiler rust main.sal   # use the Rust back end instead of Stage 3
+sf build --backend kiln main.sal    # use Kiln instead of LLVM
+sf build -g main.sal                # with source lines for debuggers
+sf run --trace-ownership main.sal   # show where values are made, moved, copied and destroyed
 sf version
 ```
 
@@ -539,7 +544,7 @@ Each program is compiled as a whole: functions are inlined across user code and 
 Salivo/
 |-- packaging/     WinGet manifest
 |-- get.ps1        one-line Windows installer
-|-- get.sh         one-line Linux installer
+|-- get.sh         one-line Linux and macOS installer
 |-- assets/        logo
 |-- README.md
 |-- TRADEMARK.md
