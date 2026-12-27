@@ -538,7 +538,6 @@ Each program is compiled as a whole: functions are inlined across user code and 
 ```
 Salivo/
 |-- packaging/     WinGet manifest
-|-- installers/    latest installers
 |-- get.ps1        one-line Windows installer
 |-- get.sh         one-line Linux installer
 |-- assets/        logo
