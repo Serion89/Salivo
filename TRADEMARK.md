@@ -20,4 +20,4 @@ A modified version may be distributed (within the limits of the [LICENSE](LICENS
 
 ## Contact
 
-To ask for permission or report misuse: `sahildark789@gmail.com`
+To ask for permission or report misuse, open an issue on this repository or write through the profile at [github.com/Serion89](https://github.com/Serion89).
