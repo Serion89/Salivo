@@ -8,7 +8,7 @@
 
 No garbage collector. No manual `free`. No lifetime annotations. A standard library that already includes a web server, SQL databases, a UI framework and a game engine.
 
-[![Version](https://img.shields.io/badge/version-v1.3.34-blue.svg)](https://github.com/Serion89/Salivo/releases/latest)
+[![Version](https://img.shields.io/badge/version-v1.3.35-blue.svg)](https://github.com/Serion89/Salivo/releases/latest)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-brightgreen.svg)](#platform-support)
 [![License](https://img.shields.io/badge/license-FSL--1.1--ALv2-purple.svg)](LICENSE)
 
@@ -18,7 +18,7 @@ No garbage collector. No manual `free`. No lifetime annotations. A standard libr
 
 ---
 
-Salivo is a compiled, general-purpose programming language for native programs. The current version is 1.3.34. Salivo runs on Windows x64, Linux x64, Linux arm64 and macOS arm64 (Apple Silicon). Intel Macs are not supported. The compiler is self-hosted: it is written in Salivo and compiles itself, and so are the command-line tools. Salivo has its own native backend, Kiln, which builds executables without LLVM. Kiln is opt-in; LLVM is the default backend. Salivo is released under the Functional Source License (FSL-1.1-ALv2). This repository holds the installers; the compiler source is at [github.com/Serion89/salivo-compiler](https://github.com/Serion89/salivo-compiler).
+Salivo is a compiled, general-purpose programming language for native programs. The current version is 1.3.35. Salivo runs on Windows x64, Linux x64, Linux arm64 and macOS arm64 (Apple Silicon). Intel Macs are not supported. The compiler is self-hosted: it is written in Salivo and compiles itself, and so are the command-line tools. Salivo has its own native backend, Kiln, which builds executables without LLVM. Kiln is opt-in; LLVM is the default backend. Salivo is released under the Functional Source License (FSL-1.1-ALv2). This repository holds the installers; the compiler source is at [github.com/Serion89/salivo-compiler](https://github.com/Serion89/salivo-compiler).
 
 > **Not ready for production yet.** Salivo is young and still has rough edges. Try it, or use it for smaller things.
 
@@ -141,20 +141,17 @@ No framework to import, no build file, no `free`. One file, one command: `sf run
 
 ---
 
-## Latest release: 1.3.34
+## Latest release: 1.3.35
 
-**This release fixes a memory fault of 1.2.33 and closes several leaks. Please update.**
+**This release fixes about 100 errors of 1.3.34 in the compiler, the standard library and the tools, three of them security faults. Please update.**
 
-- **Memory fault fixed:** swapping text parameters (`let mut z = b; b = v; v = z; z = b;`) could read freed memory.
-- **Leaks closed:** a struct given to a parameter, a map stored twice in the same field, and a field that gets its own value back from a function.
-- **Enums with type parameters can hold values:** `enum Either<L, R> { Left(L), Right(R) }`, also recursive ones such as `Tree<T>`.
-- **`[policy]` in `salivo.toml`:** `deny = ["net", "process"]` refuses every build of a program that can reach one of these, and shows the calls that lead there.
-- **`spm audit --caps`** lists what each dependency can reach in the operating system. With `--accept-caps` the list is saved, and a later `spm audit` fails when a dependency gains something.
-- **`sf check --strict`** also runs `salivolint` and treats its warnings as errors.
-- **`total func`** accepts vector reads, loops and divisions that a check before them makes safe.
-- **Faster:** a struct that is only read from a vector, deque or map is no longer copied. The compiler builds itself with 18% less CPU time. On Windows, `env()` is about 50 times faster.
-- **Linux and macOS:** sending to a closed connection returns an error in `salivo.std.net` and in the database clients; it could end the program. `spm` writes secret keys and login tokens to files that only their owner can read from the start.
-- **A program with a wrong number of type arguments is refused now,** for example `Box<int, string>` for `struct Box<T>`.
+- **Security:** parameters in PostgreSQL after `SET standard_conforming_strings = off`, a role with a line feed that passed `requireRole`, and packages that `spm` accepted without comparing them with the lock file.
+- **Memory:** several programs could read freed memory or free it twice. They are fixed, or refused with a message. Generic types with an `impl`, threads, global lists and `Box` no longer leak.
+- **Servers:** a panic in a web handler ends that request with status 500 and no longer the whole server. The database pool no longer locks up when many tasks wait for a connection. Changes to a struct inside another struct are no longer lost.
+- **A program that was wrong without a message may be refused now.** The message says what to change.
+- **Library:** `tryGet`, `upper`, `lower`, `parent`, `regex`, `csv`, channels, sockets and child processes give correct results in cases where they did not.
+- **Faster:** large functions compile many times faster, and pushing to a heap, queue or stack no longer copies it.
+- **New:** `compressAt` and `decompressAt`, `memTrim` and `memLean`.
 - **Licensing:** from 1.1.29 the compiler and tools are under FSL-1.1-ALv2 (each release becomes Apache-2.0 two years after it is published) and the standard library compiled into your programs is Apache-2.0. Programs you build with Salivo carry no Salivo license terms. See [LICENSE](LICENSE) and [TRADEMARK.md](TRADEMARK.md).
 
 All releases: [github.com/Serion89/Salivo/releases](https://github.com/Serion89/Salivo/releases)
@@ -254,14 +251,14 @@ Or download the installer for your system from the [latest release](https://gith
 
 | System | Installer | How |
 | :--- | :--- | :--- |
-| **Windows 10/11 x64** | [`salivo-1.3.34-windows-x64-setup.exe`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo-1.3.34-windows-x64-setup.exe) | Double-click. Installs for your user (no admin rights), adds `sf` to PATH, installs the VS Code extension and the `.sal` icon, then tests itself. |
-| **Ubuntu / Debian x64** | [`salivo_1.3.34_amd64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo_1.3.34_amd64.deb) | `sudo apt install ./salivo_1.3.34_amd64.deb` |
-| **Fedora / RHEL x64** | [`salivo-1.3.34-1.x86_64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo-1.3.34-1.x86_64.rpm) | `sudo dnf install ./salivo-1.3.34-1.x86_64.rpm` |
-| **Any Linux x64** | [`salivo-sdk-1.3.34-linux-x64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo-sdk-1.3.34-linux-x64.tar.gz) | `tar xzf salivo-sdk-1.3.34-linux-x64.tar.gz && sh salivo-sdk-1.3.34-linux-x64/install.sh` (installs into `~/.salivo`) |
-| **Ubuntu / Debian arm64** | [`salivo_1.3.34_arm64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo_1.3.34_arm64.deb) | `sudo apt install ./salivo_1.3.34_arm64.deb` |
-| **Fedora / RHEL arm64** | [`salivo-1.3.34-1.aarch64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo-1.3.34-1.aarch64.rpm) | `sudo dnf install ./salivo-1.3.34-1.aarch64.rpm` |
-| **Any Linux arm64** | [`salivo-sdk-1.3.34-linux-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo-sdk-1.3.34-linux-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.34-linux-arm64.tar.gz && sh salivo-sdk-1.3.34-linux-arm64/install.sh` (installs into `~/.salivo`) |
-| **macOS Apple Silicon** | [`salivo-sdk-1.3.34-macos-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.34/salivo-sdk-1.3.34-macos-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.34-macos-arm64.tar.gz && sh salivo-sdk-1.3.34-macos-arm64/install.sh` (installs into `~/.salivo`; needs Xcode command line tools for clang) |
+| **Windows 10/11 x64** | [`salivo-1.3.35-windows-x64-setup.exe`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-1.3.35-windows-x64-setup.exe) | Double-click. Installs for your user (no admin rights), adds `sf` to PATH, installs the VS Code extension and the `.sal` icon, then tests itself. |
+| **Ubuntu / Debian x64** | [`salivo_1.3.35_amd64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo_1.3.35_amd64.deb) | `sudo apt install ./salivo_1.3.35_amd64.deb` |
+| **Fedora / RHEL x64** | [`salivo-1.3.35-1.x86_64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-1.3.35-1.x86_64.rpm) | `sudo dnf install ./salivo-1.3.35-1.x86_64.rpm` |
+| **Any Linux x64** | [`salivo-sdk-1.3.35-linux-x64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-sdk-1.3.35-linux-x64.tar.gz) | `tar xzf salivo-sdk-1.3.35-linux-x64.tar.gz && sh salivo-sdk-1.3.35-linux-x64/install.sh` (installs into `~/.salivo`) |
+| **Ubuntu / Debian arm64** | [`salivo_1.3.35_arm64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo_1.3.35_arm64.deb) | `sudo apt install ./salivo_1.3.35_arm64.deb` |
+| **Fedora / RHEL arm64** | [`salivo-1.3.35-1.aarch64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-1.3.35-1.aarch64.rpm) | `sudo dnf install ./salivo-1.3.35-1.aarch64.rpm` |
+| **Any Linux arm64** | [`salivo-sdk-1.3.35-linux-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-sdk-1.3.35-linux-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.35-linux-arm64.tar.gz && sh salivo-sdk-1.3.35-linux-arm64/install.sh` (installs into `~/.salivo`) |
+| **macOS Apple Silicon** | [`salivo-sdk-1.3.35-macos-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-sdk-1.3.35-macos-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.35-macos-arm64.tar.gz && sh salivo-sdk-1.3.35-macos-arm64/install.sh` (installs into `~/.salivo`; needs Xcode command line tools for clang) |
 
 Then open a new terminal and run `sf run hello.sal`.
 
@@ -270,7 +267,7 @@ Then open a new terminal and run `sf run hello.sal`.
 - **Windows:** setup detects LLVM (clang) and the Visual Studio C++ build tools and offers to install them with `winget`. Windows may show "Windows protected your PC" because the installer is not code-signed yet: click **More info > Run anyway**.
 - **Linux:** the `.deb` and `.rpm` pull in clang automatically (lld is recommended for WebAssembly builds). For the tarball, install clang 14 or newer first: `sudo apt install clang lld` or `sudo dnf install clang lld`.
 
-**VS Code / Antigravity:** the Windows setup installs the extension into VS Code, Antigravity IDE and Antigravity (whichever are installed). On Linux, the packages ship it in `/opt/salivo/vscode`: `code --install-extension /opt/salivo/vscode/salivo-1.3.34.vsix` (use `antigravity-ide` or `antigravity` instead of `code` for Antigravity).
+**VS Code / Antigravity:** the Windows setup installs the extension into VS Code, Antigravity IDE and Antigravity (whichever are installed). On Linux, the packages ship it in `/opt/salivo/vscode`: `code --install-extension /opt/salivo/vscode/salivo-1.3.35.vsix` (use `antigravity-ide` or `antigravity` instead of `code` for Antigravity).
 
 **Verify the download:** compare it with `SHA256SUMS.txt` from the release (`sha256sum -c SHA256SUMS.txt`, or `Get-FileHash` on Windows).
 
@@ -497,7 +494,7 @@ salivodoc src/             # generate documentation
 
 ### VS Code & Antigravity IDE Extension
 
-Installed automatically by the Windows setup (on Linux: `code --install-extension /opt/salivo/vscode/salivo-1.3.34.vsix`):
+Installed automatically by the Windows setup (on Linux: `code --install-extension /opt/salivo/vscode/salivo-1.3.35.vsix`):
 - Full syntax highlighting for `><`, `Drop`, and standard library APIs.
 - Embedded `salivo-lsp` language server for real-time error checking and hovers.
 - Instant shortcuts: **Ctrl+F5** warm execution, **Ctrl+Shift+B** build, **Ctrl+Shift+K** check, **Shift+Alt+F** format.
