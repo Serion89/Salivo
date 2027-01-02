@@ -8,7 +8,7 @@
 
 No garbage collector. No manual `free`. No lifetime annotations. A standard library that already includes a web server, SQL databases, a UI framework and a game engine.
 
-[![Version](https://img.shields.io/badge/version-v1.3.35-blue.svg)](https://github.com/Serion89/Salivo/releases/latest)
+[![Version](https://img.shields.io/badge/version-v1.3.36-blue.svg)](https://github.com/Serion89/Salivo/releases/latest)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-brightgreen.svg)](#platform-support)
 [![License](https://img.shields.io/badge/license-FSL--1.1--ALv2-purple.svg)](LICENSE)
 
@@ -18,7 +18,7 @@ No garbage collector. No manual `free`. No lifetime annotations. A standard libr
 
 ---
 
-Salivo is a compiled, general-purpose programming language for native programs. The current version is 1.3.35. Salivo runs on Windows x64, Linux x64, Linux arm64 and macOS arm64 (Apple Silicon). Intel Macs are not supported. The compiler is self-hosted: it is written in Salivo and compiles itself, and so are the command-line tools. Salivo has its own native backend, Kiln, which builds executables without LLVM. Kiln is opt-in; LLVM is the default backend. Salivo is released under the Functional Source License (FSL-1.1-ALv2). This repository holds the installers; the compiler source is at [github.com/Serion89/salivo-compiler](https://github.com/Serion89/salivo-compiler).
+Salivo is a compiled, general-purpose programming language for native programs. The current version is 1.3.36. Salivo runs on Windows x64, Linux x64, Linux arm64 and macOS arm64 (Apple Silicon). Intel Macs are not supported. The compiler is self-hosted: it is written in Salivo and compiles itself, and so are the command-line tools. Salivo has its own native backend, Kiln, which builds executables without LLVM. Kiln is opt-in; LLVM is the default backend. Salivo is released under the Functional Source License (FSL-1.1-ALv2). This repository holds the installers; the compiler source is at [github.com/Serion89/salivo-compiler](https://github.com/Serion89/salivo-compiler).
 
 > **Not ready for production yet.** Salivo is young and still has rough edges. Try it, or use it for smaller things.
 
@@ -44,8 +44,8 @@ Distinctive features:
 
 | | |
 | :--- | :--- |
-| **~0.3 s** | build of a small program with LLVM (~0.2 s with Kiln) |
-| **18-26 KB** | executable size across the [14 benchmark programs](#performance) |
+| **~0.7 s** | build of a small program with LLVM (~0.5 s with Kiln) |
+| **24-39 KB** | executable size across the [14 benchmark programs](#performance) |
 | **0** | packages to download for a web server, a database or a game |
 
 ```salivo
@@ -86,11 +86,11 @@ panic: Vec::get index 5 out of bounds (length 1)
 
 **Cleanup you cannot forget.** Implement `Drop` once and files, sockets, database connections, textures and locks are released at a known point, every time.
 
-**Short builds.** A small program builds in about 0.3 s with LLVM and about 0.2 s with Kiln. Run an unchanged program again and it starts from the run cache without rebuilding.
+**Short builds.** A small program builds in about 0.7 s with LLVM and about 0.5 s with Kiln. Run an unchanged program again and it starts from the run cache without rebuilding.
 
-**Small native executables.** The benchmark programs are 18 to 26 KB each. Code goes through LLVM, and on sorting, floating point and matrix multiply it runs within about 5% of C (see [Performance](#performance)).
+**Small native executables.** The benchmark programs are 24 to 39 KB each. Code goes through LLVM, and on sorting, floating point and matrix multiply it runs within about 5% of C (see [Performance](#performance)).
 
-**Everything in the box.** HTTP/1.1 and HTTP/2 server, PostgreSQL, MySQL and SQLite, JSON, regex, compression, cryptography, async tasks and channels, a reactive WebAssembly UI framework, and a 2D and 3D game engine with OpenGL, physics, audio and tile maps (desktop and games: Windows only). Nothing to download before you start.
+**Everything in the box.** HTTP/1.1 and HTTP/2 server, PostgreSQL, MySQL and SQLite, JSON, regex, compression, TLS, cryptography, async tasks and channels, a reactive WebAssembly UI framework, and a 2D and 3D game engine with OpenGL, physics, audio and tile maps (desktop and games: Windows only). Nothing to download before you start.
 
 **One language for the whole stack.** `spm new site --template fullstack` gives you a native server and a browser UI, both written in Salivo and served from one origin.
 
@@ -141,17 +141,16 @@ No framework to import, no build file, no `free`. One file, one command: `sf run
 
 ---
 
-## Latest release: 1.3.35
+## Latest release: 1.3.36
 
-**This release fixes about 100 errors of 1.3.34 in the compiler, the standard library and the tools, three of them security faults. Please update.**
+**This release adds encryption: TLS and HTTPS for clients, servers and databases, and a set of cryptography modules. It also gives the standard library one error type.**
 
-- **Security:** parameters in PostgreSQL after `SET standard_conforming_strings = off`, a role with a line feed that passed `requireRole`, and packages that `spm` accepted without comparing them with the lock file.
-- **Memory:** several programs could read freed memory or free it twice. They are fixed, or refused with a message. Generic types with an `impl`, threads, global lists and `Box` no longer leak.
-- **Servers:** a panic in a web handler ends that request with status 500 and no longer the whole server. The database pool no longer locks up when many tasks wait for a connection. Changes to a struct inside another struct are no longer lost.
-- **A program that was wrong without a message may be refused now.** The message says what to change.
-- **Library:** `tryGet`, `upper`, `lower`, `parent`, `regex`, `csv`, channels, sockets and child processes give correct results in cases where they did not.
-- **Faster:** large functions compile many times faster, and pushing to a heap, queue or stack no longer copies it.
-- **New:** `compressAt` and `decompressAt`, `memTrim` and `memLean`.
+- **TLS and HTTPS:** `salivo.std.tls`, `salivo.std.tlsnet` and `httpsConnect` for clients on Windows, Linux and macOS; `useTls` and `tlsServer` for servers on Windows and Linux. The chain, the dates and the host name of a certificate are always checked.
+- **Databases:** encrypted connections to PostgreSQL, MySQL and MongoDB.
+- **Cryptography:** AES-GCM, ChaCha20-Poly1305, Argon2id, HKDF, PBKDF2, Ed25519, ECDSA, ECDH, X25519, key files and X.509 certificates. This code has not been reviewed by an outside expert.
+- **Errors:** `Error` of `salivo.std.error` says what failed, where and why. `?` converts other errors into it, and 27 functions such as `copyFileTry` and `dbQueryTry` give it.
+- **Windows:** `windowCreateLight`, a 2D window that needs little memory, and 2D windows on a Linux desktop.
+- **Fixed:** a change that a function made to a struct inside another struct was lost, options in a database URL became part of the database name, `symlink` on Windows reported links it had not made, and more.
 - **Licensing:** from 1.1.29 the compiler and tools are under FSL-1.1-ALv2 (each release becomes Apache-2.0 two years after it is published) and the standard library compiled into your programs is Apache-2.0. Programs you build with Salivo carry no Salivo license terms. See [LICENSE](LICENSE) and [TRADEMARK.md](TRADEMARK.md).
 
 All releases: [github.com/Serion89/Salivo/releases](https://github.com/Serion89/Salivo/releases)
@@ -166,8 +165,8 @@ Today Salivo hands its final code generation to LLVM. We are building **Kiln**, 
 
 **What Kiln already does:**
 - **Own code generator and own linker.** No LLVM code generation and no external linker. Windows x64 (PE), Linux x86-64 and Linux arm64 (ELF) and macOS arm64 (Mach-O), including building Linux executables from Windows.
-- **Faster builds for small programs.** Two of our benchmark programs built in 0.19 s and 0.21 s with Kiln, against about 0.3 s with LLVM. On a large program the two are close: in our last side-by-side run the Salivo compiler built itself in 10.5 s with Kiln and 9.6 s with LLVM, with a lower memory peak on Kiln (2.9 GB against 3.7 GB).
-- **On par with LLVM on average, not on every program.** Over the 41 programs of our 50-program suite that run long enough to time, Kiln's code takes 0.966x the time of LLVM's (geometric mean, 2026-11-06, 9 runs, pinned to one core). 10 of them are more than 3% slower on Kiln; the worst is 1.22x.
+- **Faster builds for small programs.** A small program builds in about 0.5 s with Kiln, against about 0.7 s with LLVM. On a large program the two are close: the Salivo compiler builds itself in 43 s with Kiln and 40 s with LLVM (1.3.36, 2027-01-02).
+- **Faster than LLVM on average, not on every program.** Over the 39 programs of our 50-program suite that run long enough to time, Kiln's code takes 0.87x the time of LLVM's (geometric mean, 1.3.36, 2027-01-02, 11 runs, pinned to one core). 9 of them are more than 3% slower on Kiln; the worst is 1.33x. [All 50 results](https://github.com/Serion89/salivo-compiler/tree/main/benchmarks#results).
 - **Tested against LLVM.** A fuzzer ran 100,000 generated programs through both backends and found no differences, and the compiler self-hosts on Kiln.
 - **Build-time capability checks.** Tell the compiler what a program must never do and it proves it, naming the exact call chain if it fails:
 
@@ -198,26 +197,26 @@ Kiln is opt-in and not the default. Expect rough edges; the default LLVM backend
 
 ## Performance
 
-Measured on 2026-11-09 on a Windows 11 laptop (Ryzen 7 7840HS, 8 cores, 16 threads), with a compiler built before 1.2.31. Every program runs 21 times; the table shows the median of the last 20, timed inside the program around the kernel. All languages run the same algorithm, except where the notes say otherwise, and must print the same result.
+Measured on 2027-01-02 on a Windows 11 laptop (Ryzen 7 7840HS, 8 cores, 16 threads), with the compiler of 1.3.36. Every program runs 21 times, in turn with the other languages; the table shows the median of the last 20, timed inside the program around the kernel. All languages run the same algorithm, except where the notes say otherwise, and must print the same result.
 
 Times are in milliseconds, lower is better. **Bold** is the fastest and anything within 3% of it.
 
-| Benchmark | Salivo (LLVM) | Salivo (Kiln) | C (Clang 16) | Rust 1.93 | Zig 0.13 | Go 1.22 |
+| Benchmark | Salivo (LLVM) | Salivo (Kiln) | C (Clang 16) | Rust 1.99 | Zig 0.13 | Go 1.27 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Integer arithmetic, 10M iterations [1] | 1.60 | **0.00** | 1.61 | 3.39 | 1.58 | 6.84 |
-| Floating point, 5M doubles | 10.38 | 10.65 | 10.42 | 10.57 | **10.20** | **10.02** |
-| Quicksort, 200k integers | **9.66** | **9.87** | **9.86** | 10.00 | 11.21 | 10.04 |
-| Matrix multiply, 512x512 | **10.20** | 11.66 | 10.57 | 10.78 | 10.70 | 44.16 |
-| Hash table, 500k inserts and lookups | **9.66** | **9.58** | 15.79 | 12.96 | 10.46 | 18.49 |
-| String building, 100k items | 0.67 | **0.59** | **0.61** | 0.73 | 0.98 | 1.58 |
-| RLE compression, 1 MB | 4.25 | **1.87** | 4.29 | 2.23 | 2.21 | 4.23 |
-| Image box blur, 1024x1024 | **0.10** | **0.10** | 0.18 | 0.17 | 0.11 | 5.79 |
-| JSON-style byte scan | 0.30 | 0.30 | 0.36 | **0.23** | 0.29 | 0.59 |
-| File write and read, 10 MB | 16.76 | 16.71 | **15.27** | 16.54 | 16.79 | 18.69 |
-| SHA-256, 50k rounds [2] | 4.83 | 5.29 | 11.17 | 11.41 | **3.14** | 6.89 |
-| Memory allocation, 500k cycles [3] | **2.52** | **2.49** | 12.48 | 13.13 | 13.01 | 24.55 |
-| Spawn and join 1,000 tasks [4] | **0.17** | **0.18** | 27.57 | 33.32 | 68.84 | 1.67 |
-| Channels, 200k messages [5] | 3.77 | 3.81 | - | **2.87** | - | 6.82 |
+| Integer arithmetic, 10M iterations [1] | 1.75 | **0.00** | 1.75 | 3.71 | 1.65 | 7.36 |
+| Floating point, 5M doubles | 10.46 | 10.48 | 10.58 | 10.56 | **10.15** | **10.12** |
+| Quicksort, 200k integers | **9.90** | 10.38 | **10.05** | 10.23 | 11.46 | 10.55 |
+| Matrix multiply, 512x512 | **10.41** | **10.54** | 10.75 | 11.02 | 11.19 | 43.47 |
+| Hash table, 500k inserts and lookups | 8.34 | **7.70** | 14.08 | 11.32 | 9.02 | 15.95 |
+| String building, 100k items | 0.70 | **0.67** | **0.67** | 0.78 | 1.04 | 1.60 |
+| RLE compression, 1 MB | 4.32 | **1.76** | 4.45 | 2.27 | 2.18 | 4.21 |
+| Image box blur, 1024x1024 | 0.11 | **0.10** | 0.19 | 0.17 | 0.11 | 5.43 |
+| JSON-style byte scan | 0.31 | 0.31 | 0.37 | **0.24** | 0.30 | 0.73 |
+| File write and read, 10 MB | **15.29** | **15.48** | **15.52** | **15.16** | 15.77 | 18.24 |
+| SHA-256, 50k rounds [2] | 4.02 | 4.11 | 11.14 | 11.71 | **3.24** | 7.27 |
+| Memory allocation, 500k cycles [3] | **2.40** | 2.89 | 12.16 | 12.97 | 12.70 | 24.41 |
+| Spawn and join 1,000 tasks [4] | **0.17** | **0.17** | 29.48 | 34.17 | 67.30 | 1.64 |
+| Channels, 200k messages [5] | **2.98** | 3.19 | - | **2.94** | - | 6.84 |
 
 1. Kiln replaces this loop with a formula at compile time, so 0.00 ms means the loop is gone, not that it ran faster.
 2. Compares libraries more than compilers: C and Rust use a portable hand-written version; Go, Zig and Salivo use their own library or runtime, which may use the CPU's SHA instructions.
@@ -225,13 +224,13 @@ Times are in milliseconds, lower is better. **Bold** is the fastest and anything
 4. Not the same kind of task. Salivo's are cooperative and run on the calling thread, Go's are goroutines, and C, Rust and Zig start OS threads. This measures the cost of spawning, not parallel speed.
 5. C and Zig have no channel in their standard library.
 
-**What this shows.** On sorting, floating point and matrix multiply, Salivo with LLVM is about as fast as C, because both use the same optimizer. The large gaps come from the allocator, the task runtime and the SHA-256 code. Salivo is not the fastest at floating point, SHA-256, channels, byte scanning or file I/O.
+**What this shows.** On sorting, floating point and matrix multiply, Salivo with LLVM is about as fast as C, because both use the same optimizer. The large gaps come from the allocator, the task runtime and the SHA-256 code. Salivo is not the fastest at floating point, SHA-256 or byte scanning.
 
 **What it does not show.** These are small programs on one machine; real programs mix these costs differently. Differences under about 5% are within run-to-run noise. The first run of a new executable is often slower with Kiln than with LLVM on Windows.
 
-**Executable size:** Salivo 18-26 KB, C 138-151 KB, Rust 154-226 KB, Zig 166-390 KB, Go 1630-1787 KB. This is not a like-for-like comparison: Salivo links the C runtime dynamically, C links it statically, and Go includes its own runtime.
+**Executable size:** Salivo 24-30 KB with LLVM and 29-39 KB with Kiln, C 138-151 KB, Rust 154-226 KB, Zig 166-390 KB, Go 1630-1787 KB. This is not a like-for-like comparison: Salivo links the C runtime dynamically, C links it statically, and Go includes its own runtime.
 
-**Run benchmarks yourself:** the compiler repository has a separate set of programs and a runner that compares Kiln, LLVM and C: [salivo-compiler/benchmarks](https://github.com/Serion89/salivo-compiler/tree/main/benchmarks).
+**Run benchmarks yourself:** all 50 programs of the larger suite, with Kiln and LLVM, are in [salivo-compiler/benchmarks](https://github.com/Serion89/salivo-compiler/tree/main/benchmarks#results), with the programs and the runner to repeat them.
 
 ---
 
@@ -251,14 +250,14 @@ Or download the installer for your system from the [latest release](https://gith
 
 | System | Installer | How |
 | :--- | :--- | :--- |
-| **Windows 10/11 x64** | [`salivo-1.3.35-windows-x64-setup.exe`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-1.3.35-windows-x64-setup.exe) | Double-click. Installs for your user (no admin rights), adds `sf` to PATH, installs the VS Code extension and the `.sal` icon, then tests itself. |
-| **Ubuntu / Debian x64** | [`salivo_1.3.35_amd64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo_1.3.35_amd64.deb) | `sudo apt install ./salivo_1.3.35_amd64.deb` |
-| **Fedora / RHEL x64** | [`salivo-1.3.35-1.x86_64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-1.3.35-1.x86_64.rpm) | `sudo dnf install ./salivo-1.3.35-1.x86_64.rpm` |
-| **Any Linux x64** | [`salivo-sdk-1.3.35-linux-x64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-sdk-1.3.35-linux-x64.tar.gz) | `tar xzf salivo-sdk-1.3.35-linux-x64.tar.gz && sh salivo-sdk-1.3.35-linux-x64/install.sh` (installs into `~/.salivo`) |
-| **Ubuntu / Debian arm64** | [`salivo_1.3.35_arm64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo_1.3.35_arm64.deb) | `sudo apt install ./salivo_1.3.35_arm64.deb` |
-| **Fedora / RHEL arm64** | [`salivo-1.3.35-1.aarch64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-1.3.35-1.aarch64.rpm) | `sudo dnf install ./salivo-1.3.35-1.aarch64.rpm` |
-| **Any Linux arm64** | [`salivo-sdk-1.3.35-linux-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-sdk-1.3.35-linux-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.35-linux-arm64.tar.gz && sh salivo-sdk-1.3.35-linux-arm64/install.sh` (installs into `~/.salivo`) |
-| **macOS Apple Silicon** | [`salivo-sdk-1.3.35-macos-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.35/salivo-sdk-1.3.35-macos-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.35-macos-arm64.tar.gz && sh salivo-sdk-1.3.35-macos-arm64/install.sh` (installs into `~/.salivo`; needs Xcode command line tools for clang) |
+| **Windows 10/11 x64** | [`salivo-1.3.36-windows-x64-setup.exe`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo-1.3.36-windows-x64-setup.exe) | Double-click. Installs for your user (no admin rights), adds `sf` to PATH, installs the VS Code extension and the `.sal` icon, then tests itself. |
+| **Ubuntu / Debian x64** | [`salivo_1.3.36_amd64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo_1.3.36_amd64.deb) | `sudo apt install ./salivo_1.3.36_amd64.deb` |
+| **Fedora / RHEL x64** | [`salivo-1.3.36-1.x86_64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo-1.3.36-1.x86_64.rpm) | `sudo dnf install ./salivo-1.3.36-1.x86_64.rpm` |
+| **Any Linux x64** | [`salivo-sdk-1.3.36-linux-x64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo-sdk-1.3.36-linux-x64.tar.gz) | `tar xzf salivo-sdk-1.3.36-linux-x64.tar.gz && sh salivo-sdk-1.3.36-linux-x64/install.sh` (installs into `~/.salivo`) |
+| **Ubuntu / Debian arm64** | [`salivo_1.3.36_arm64.deb`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo_1.3.36_arm64.deb) | `sudo apt install ./salivo_1.3.36_arm64.deb` |
+| **Fedora / RHEL arm64** | [`salivo-1.3.36-1.aarch64.rpm`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo-1.3.36-1.aarch64.rpm) | `sudo dnf install ./salivo-1.3.36-1.aarch64.rpm` |
+| **Any Linux arm64** | [`salivo-sdk-1.3.36-linux-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo-sdk-1.3.36-linux-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.36-linux-arm64.tar.gz && sh salivo-sdk-1.3.36-linux-arm64/install.sh` (installs into `~/.salivo`) |
+| **macOS Apple Silicon** | [`salivo-sdk-1.3.36-macos-arm64.tar.gz`](https://github.com/Serion89/Salivo/releases/download/v1.3.36/salivo-sdk-1.3.36-macos-arm64.tar.gz) | `tar xzf salivo-sdk-1.3.36-macos-arm64.tar.gz && sh salivo-sdk-1.3.36-macos-arm64/install.sh` (installs into `~/.salivo`; needs Xcode command line tools for clang) |
 
 Then open a new terminal and run `sf run hello.sal`.
 
@@ -267,7 +266,7 @@ Then open a new terminal and run `sf run hello.sal`.
 - **Windows:** setup detects LLVM (clang) and the Visual Studio C++ build tools and offers to install them with `winget`. Windows may show "Windows protected your PC" because the installer is not code-signed yet: click **More info > Run anyway**.
 - **Linux:** the `.deb` and `.rpm` pull in clang automatically (lld is recommended for WebAssembly builds). For the tarball, install clang 14 or newer first: `sudo apt install clang lld` or `sudo dnf install clang lld`.
 
-**VS Code / Antigravity:** the Windows setup installs the extension into VS Code, Antigravity IDE and Antigravity (whichever are installed). On Linux, the packages ship it in `/opt/salivo/vscode`: `code --install-extension /opt/salivo/vscode/salivo-1.3.35.vsix` (use `antigravity-ide` or `antigravity` instead of `code` for Antigravity).
+**VS Code / Antigravity:** the Windows setup installs the extension into VS Code, Antigravity IDE and Antigravity (whichever are installed). On Linux, the packages ship it in `/opt/salivo/vscode`: `code --install-extension /opt/salivo/vscode/salivo-1.3.36.vsix` (use `antigravity-ide` or `antigravity` instead of `code` for Antigravity).
 
 **Verify the download:** compare it with `SHA256SUMS.txt` from the release (`sha256sum -c SHA256SUMS.txt`, or `Get-FileHash` on Windows).
 
@@ -428,7 +427,7 @@ func main() -> int {
 | Module | Highlights |
 | :--- | :--- |
 | `salivo.std.core` | `outln`, `out`, `panic`, `assert`, `assertEq`, `Option`, `Result`, `Drop` |
-| `salivo.std.desktop` | Win32 native windowing, hardware OpenGL context, VSync, mouse/keyboard events |
+| `salivo.std.desktop` | Win32 windows with OpenGL and VSync, light 2D windows (Windows, Linux X11), mouse and keyboard events |
 | `salivo.std.game` | High-precision game loop, 2D sprites, 3D meshes, GLSL shaders, camera |
 | `salivo.std.audio` | Multi-channel sound effects and music playback |
 | `salivo.std.physics2d` | 2D rigidbodies, AABB/circle collisions, raycasts, gravity, restitution |
@@ -436,7 +435,7 @@ func main() -> int {
 | `salivo.std.gui` | Immediate-mode UI widgets (buttons, progress bars, panels) |
 | `salivo.std.web` | HTTP/1.1 & HTTP/2 server, routing, `serveStatic`, JSON |
 | `salivo.std.db` | Database connection pooling, SQLite, MySQL, PostgreSQL |
-| `salivo.std.mongo` | MongoDB client (without TLS) |
+| `salivo.std.mongo` | MongoDB client |
 | `salivo.std.json` / `salivo.std.csv` / `salivo.std.toml` | Read and write JSON and CSV, read TOML 1.0 |
 | `salivo.std.regex` / `salivo.std.text` | Regular expressions in linear time, splitting, joining and searching text |
 | `salivo.std.sys` | System telemetry, processes, performance counters, hardware facts, text store |
@@ -449,7 +448,12 @@ func main() -> int {
 | `salivo.std.net` | Sockets, addresses, IPv4/IPv6, name resolution |
 | `salivo.std.sync` | Mutexes, read-write locks, atomics, channels |
 | `salivo.std.time` | Clocks, durations, sleep, formatting |
-| `salivo.std.crypto` | SHA-256, SHA-512, BLAKE3, AES, HMAC-SHA256 |
+| `salivo.std.tls` / `salivo.std.tlsnet` | TLS for clients (Windows, Linux, macOS) and servers (Windows, Linux) |
+| `salivo.std.dbtls` | Encrypted connections to PostgreSQL, MySQL and MongoDB |
+| `salivo.std.cipher` / `salivo.std.kdf` | AES-GCM, ChaCha20-Poly1305; Argon2id, HKDF, PBKDF2 |
+| `salivo.std.keys` / `salivo.std.pem` | Ed25519, ECDSA, ECDH, X25519; key files and X.509 certificates |
+| `salivo.std.crypto` / `salivo.std.digest` | SHA-256, HMAC-SHA256, random bytes; SHA-384, SHA-512 |
+| `salivo.std.error` | One error type: what failed, where and why |
 | `salivo.std.mem` | Allocations, raw memory access, `sizeof`, `alignof` |
 
 ---
@@ -494,7 +498,7 @@ salivodoc src/             # generate documentation
 
 ### VS Code & Antigravity IDE Extension
 
-Installed automatically by the Windows setup (on Linux: `code --install-extension /opt/salivo/vscode/salivo-1.3.35.vsix`):
+Installed automatically by the Windows setup (on Linux: `code --install-extension /opt/salivo/vscode/salivo-1.3.36.vsix`):
 - Full syntax highlighting for `><`, `Drop`, and standard library APIs.
 - Embedded `salivo-lsp` language server for real-time error checking and hovers.
 - Instant shortcuts: **Ctrl+F5** warm execution, **Ctrl+Shift+B** build, **Ctrl+Shift+K** check, **Shift+Alt+F** format.
@@ -538,7 +542,6 @@ Each program is compiled as a whole: functions are inlined across user code and 
 
 ```
 Salivo/
-|-- packaging/     WinGet manifest
 |-- get.ps1        one-line Windows installer
 |-- get.sh         one-line Linux and macOS installer
 |-- assets/        logo
@@ -613,7 +616,7 @@ A commercial license is available for what the FSL does not allow and for compan
     </td>
     <td valign="middle">
       <h3>Ciel-441</h3>
-      <p>Core maintainer of Salivo and Kiln &bull; Edge cases, bug finding and triage</p>
+      <p>Core maintainer of Salivo and Kiln</p>
       <p>
         <a href="https://github.com/Ciel-441">
           <img src="https://img.shields.io/badge/GitHub-Ciel--441-181717?style=flat-square&logo=github" alt="GitHub Profile" />
